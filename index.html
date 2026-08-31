@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>בורסת המצוות</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700;900&family=Heebo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#17140f;
+    --surface:#1e1a13;
+    --surface-2:#2a2318;
+    --ink:#ede4d0;
+    --ink-dim:#b3a688;
+    --ink-faint:#7c7462;
+    --brass:#c9a227;
+    --brass-bright:#e0bd4a;
+    --brass-dim:#8a721e;
+    --up:#7a9b6e;
+    --up-bg:rgba(122,155,110,0.14);
+    --down:#c06a52;
+    --down-bg:rgba(192,106,82,0.14);
+    --hairline:rgba(237,228,208,0.12);
+    --hairline-strong:rgba(237,228,208,0.22);
+    --shadow:0 -8px 30px rgba(0,0,0,0.45);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Heebo',sans-serif;
+    display:flex;
+    justify-content:center;
+    min-height:100vh;
+  }
+  .phone{
+    width:100%;
+    max-width:430px;
+    min-height:100vh;
+    background:var(--bg);
+    position:relative;
+    display:flex;
+    flex-direction:column;
+    background-image:
+      radial-gradient(ellipse 600px 300px at 50% -10%, rgba(201,162,39,0.07), transparent);
+  }
+  .num{ font-variant-numeric: tabular-nums; }
+
+  /* ---------- Header ---------- */
+  .app-header{
+    padding:22px 20px 14px;
+    border-bottom:1px solid var(--hairline);
+    position:relative;
+  }
+  .admin-entry{
+    position:absolute;
+    left:20px; top:22px;
+    background:none;
+    border:1px solid var(--hairline-strong);
+    border-radius:7px;
+    color:var(--ink-faint);
+    font-family:'Heebo',sans-serif;
+    font-size:12px;
+    padding:6px 10px;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+  .admin-entry:active{ background:var(--surface-2); }
+  .app-title{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:24px;
+    font-weight:700;
+    letter-spacing:0.2px;
+    margin:0;
+    color:var(--ink);
+  }
+  .app-sub{
+    margin:4px 0 0;
+    font-size:13px;
+    color:var(--ink-dim);
+    font-weight:400;
+  }
+
+  /* ---------- Index hero ---------- */
+  .index-hero{
+    padding:18px 20px 8px;
+  }
+  .index-label{
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-bottom:6px;
+  }
+  .index-row{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .index-value{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:42px;
+    font-weight:700;
+    color:var(--ink);
+  }
+  .index-change{
+    font-size:15px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    gap:3px;
+  }
+  .index-chart{
+    margin-top:10px;
+    width:100%;
+    height:64px;
+  }
+
+  /* ---------- Controls ---------- */
+  .controls{
+    padding:14px 20px 6px;
+  }
+  .search-input{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:8px;
+    padding:10px 14px;
+    color:var(--ink);
+    font-family:'Heebo',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  .search-input::placeholder{ color:var(--ink-faint); }
+  .search-input:focus{ border-color:var(--brass-dim); }
+
+  .chips{
+    display:flex;
+    gap:8px;
+    overflow-x:auto;
+    padding:12px 20px 4px;
+    scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto;
+    padding:7px 15px;
+    border-radius:999px;
+    border:1px solid var(--hairline-strong);
+    background:transparent;
+    color:var(--ink-dim);
+    font-family:'Heebo',sans-serif;
+    font-size:13px;
+    font-weight:500;
+    cursor:pointer;
+    transition:background .15s ease, color .15s ease, border-color .15s ease;
+    white-space:nowrap;
+  }
+  .chip.active{
+    background:var(--brass);
+    border-color:var(--brass);
+    color:#1a1608;
+  }
+
+  /* ---------- Market list ---------- */
+  .list{
+    padding:6px 20px 100px;
+    flex:1;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:15px 0;
+    border-bottom:1px solid var(--hairline);
+    cursor:pointer;
+    gap:12px;
+  }
+  .row:active{ background:rgba(255,255,255,0.02); }
+  .row-main{ flex:1; min-width:0; }
+  .row-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:4px;
+  }
+  .cat-dot{
+    width:7px; height:7px; border-radius:50%;
+    flex:0 0 auto;
+  }
+  .row-name{
+    font-weight:600;
+    font-size:15px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+  }
+  .row-meta{
+    font-size:12.5px;
+    color:var(--ink-faint);
+  }
+  .row-spark{
+    width:64px; height:30px; flex:0 0 auto;
+  }
+  .row-price{
+    text-align:left;
+    flex:0 0 auto;
+    min-width:74px;
+  }
+  .row-price-val{
+    font-weight:700;
+    font-size:15px;
+  }
+  .row-price-chg{
+    font-size:12.5px;
+    font-weight:600;
+    margin-top:2px;
+  }
+  .up{ color:var(--up); }
+  .down{ color:var(--down); }
+  .empty-hint{
+    text-align:center;
+    color:var(--ink-faint);
+    padding:40px 10px;
+    font-size:14px;
+  }
+
+  /* ---------- Bottom nav ---------- */
+  .bottom-nav{
+    position:fixed;
+    bottom:0; left:50%;
+    transform:translateX(50%);
+    width:100%;
+    max-width:430px;
+    display:flex;
+    background:rgba(30,26,19,0.92);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--hairline);
+    z-index:40;
+  }
+  .nav-btn{
+    flex:1;
+    text-align:center;
+    padding:13px 0 10px;
+    background:none;
+    border:none;
+    color:var(--ink-faint);
+    font-family:'Heebo',sans-serif;
+    font-size:12.5px;
+    font-weight:500;
+    cursor:pointer;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:4px;
+  }
+  .nav-btn .ico{ font-size:18px; line-height:1; }
+  .nav-btn.active{ color:var(--brass-bright); }
+
+  /* ---------- Screen management ---------- */
+  .screen{ display:none; flex-direction:column; flex:1; }
+  .screen.visible{ display:flex; }
+
+  /* ---------- Detail screen ---------- */
+  .detail-header{
+    padding:16px 20px 0;
+  }
+  .back-btn{
+    background:none;
+    border:none;
+    color:var(--ink-dim);
+    font-family:'Heebo',sans-serif;
+    font-size:14px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    padding:6px 0 14px;
+  }
+  .back-btn .arrow{ font-size:16px; }
+  .detail-title-row{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:10px;
+  }
+  .detail-name{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:22px;
+    font-weight:700;
+    margin:0 0 4px;
+  }
+  .detail-tag{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:12.5px;
+    color:var(--ink-dim);
+  }
+  .detail-price-block{
+    padding:14px 20px 4px;
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+  }
+  .detail-price{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:34px;
+    font-weight:700;
+  }
+  .detail-chart-wrap{
+    padding:8px 20px 4px;
+  }
+  .detail-chart{
+    width:100%;
+    height:130px;
+  }
+  .range-tabs{
+    display:flex;
+    gap:6px;
+    padding:10px 20px 18px;
+  }
+  .range-tab{
+    flex:1;
+    text-align:center;
+    padding:7px 0;
+    border-radius:6px;
+    border:1px solid transparent;
+    background:transparent;
+    color:var(--ink-faint);
+    font-size:12.5px;
+    font-family:'Heebo',sans-serif;
+    cursor:pointer;
+  }
+  .range-tab.active{
+    background:var(--surface-2);
+    color:var(--ink);
+    border-color:var(--hairline-strong);
+  }
+  .detail-section{
+    padding:16px 20px;
+    border-top:1px solid var(--hairline);
+  }
+  .detail-section h3{
+    font-family:'Heebo',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-dim);
+    margin:0 0 8px;
+  }
+  .detail-section p{
+    margin:0;
+    font-size:14.5px;
+    line-height:1.65;
+    color:var(--ink);
+  }
+  .stat-grid{
+    display:flex;
+    gap:12px;
+  }
+  .stat-box{
+    flex:1;
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:8px;
+    padding:12px 14px;
+  }
+  .stat-box .v{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:20px;
+    font-weight:700;
+  }
+  .stat-box .l{
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-top:3px;
+    line-height:1.4;
+  }
+  .holding-note{
+    margin:0 20px 0;
+    padding:12px 14px;
+    background:var(--up-bg);
+    border:1px solid rgba(122,155,110,0.35);
+    border-radius:8px;
+    font-size:13.5px;
+    color:var(--up);
+    display:flex;
+    justify-content:space-between;
+  }
+  .buy-cta-wrap{
+    padding:20px 20px 110px;
+    margin-top:auto;
+  }
+  .btn-primary{
+    width:100%;
+    padding:15px 0;
+    border-radius:8px;
+    border:none;
+    background:var(--brass);
+    color:#1a1608;
+    font-family:'Heebo',sans-serif;
+    font-size:15.5px;
+    font-weight:700;
+    cursor:pointer;
+    transition:transform .1s ease, background .15s ease;
+  }
+  .btn-primary:active{ transform:scale(0.98); background:var(--brass-bright); }
+  .btn-secondary{
+    width:100%;
+    padding:14px 0;
+    border-radius:8px;
+    border:1px solid var(--hairline-strong);
+    background:transparent;
+    color:var(--ink);
+    font-family:'Heebo',sans-serif;
+    font-size:14.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .btn-secondary:active{ transform:scale(0.98); }
+
+  /* ---------- Portfolio screen ---------- */
+  .portfolio-hero{
+    padding:22px 20px 10px;
+  }
+  .portfolio-total-label{
+    font-size:13px; color:var(--ink-dim); margin-bottom:6px;
+  }
+  .portfolio-total-val{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:36px;
+    font-weight:700;
+  }
+  .portfolio-total-chg{
+    margin-top:6px;
+    font-size:14px;
+    font-weight:600;
+  }
+  .holdings-list{
+    padding:8px 20px 100px;
+  }
+  .holding-row{
+    padding:16px 0;
+    border-bottom:1px solid var(--hairline);
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    cursor:pointer;
+    gap:10px;
+  }
+  .holding-name{ font-weight:600; font-size:15px; margin-bottom:3px; }
+  .holding-meta{ font-size:12.5px; color:var(--ink-faint); }
+  .holding-right{ text-align:left; flex:0 0 auto; }
+  .holding-val{ font-weight:700; font-size:15px; }
+  .holding-chg{ font-size:12.5px; font-weight:600; margin-top:2px; }
+  .empty-portfolio{
+    padding:60px 30px 40px;
+    text-align:center;
+  }
+  .empty-portfolio .glyph{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:38px;
+    color:var(--brass-dim);
+    margin-bottom:14px;
+  }
+  .empty-portfolio p{
+    color:var(--ink-dim);
+    font-size:14.5px;
+    line-height:1.6;
+    margin:0 0 20px;
+  }
+  .empty-portfolio button{
+    width:auto;
+    padding:12px 26px;
+  }
+
+  /* ---------- Buy sheet ---------- */
+  .sheet-overlay{
+    position:fixed;
+    inset:0;
+    background:rgba(0,0,0,0.55);
+    z-index:60;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .22s ease;
+    display:flex;
+    justify-content:center;
+  }
+  .sheet-overlay.visible{ opacity:1; pointer-events:auto; }
+  .sheet{
+    position:absolute;
+    bottom:0;
+    width:100%;
+    max-width:430px;
+    background:var(--surface);
+    border-top:1px solid var(--hairline-strong);
+    border-radius:16px 16px 0 0;
+    box-shadow:var(--shadow);
+    padding:10px 20px 28px;
+    transform:translateY(100%);
+    transition:transform .26s cubic-bezier(.2,.9,.3,1);
+  }
+  .sheet-overlay.visible .sheet{ transform:translateY(0); }
+  .sheet-handle{
+    width:36px; height:4px;
+    background:var(--hairline-strong);
+    border-radius:2px;
+    margin:6px auto 16px;
+  }
+  .sheet-title{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:19px;
+    font-weight:700;
+    margin:0 0 2px;
+  }
+  .sheet-sub{
+    font-size:13px;
+    color:var(--ink-dim);
+    margin-bottom:18px;
+  }
+  .sheet-price-line{
+    display:flex;
+    justify-content:space-between;
+    font-size:13.5px;
+    color:var(--ink-dim);
+    padding-bottom:14px;
+    border-bottom:1px solid var(--hairline);
+    margin-bottom:16px;
+  }
+  .amount-field{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    background:var(--surface-2);
+    border:1px solid var(--hairline-strong);
+    border-radius:8px;
+    padding:12px 16px;
+    margin-bottom:12px;
+  }
+  .amount-field span{ font-size:18px; color:var(--ink-dim); }
+  .amount-field input{
+    flex:1;
+    background:none;
+    border:none;
+    outline:none;
+    color:var(--ink);
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:22px;
+    font-weight:700;
+    text-align:right;
+  }
+  .quick-amounts{
+    display:flex;
+    gap:8px;
+    margin-bottom:16px;
+  }
+  .quick-amounts button{
+    flex:1;
+    padding:9px 0;
+    border-radius:7px;
+    border:1px solid var(--hairline-strong);
+    background:transparent;
+    color:var(--ink-dim);
+    font-family:'Heebo',sans-serif;
+    font-size:13px;
+    cursor:pointer;
+  }
+  .quick-amounts button.sel{
+    background:var(--brass);
+    border-color:var(--brass);
+    color:#1a1608;
+    font-weight:700;
+  }
+  .shares-preview{
+    font-size:13.5px;
+    color:var(--ink-dim);
+    margin-bottom:18px;
+    text-align:center;
+  }
+  .shares-preview b{ color:var(--ink); font-weight:700; }
+
+  /* ---------- Toast ---------- */
+  .toast{
+    position:fixed;
+    bottom:90px; left:50%;
+    transform:translateX(-50%) translateY(20px);
+    max-width:380px;
+    width:calc(100% - 40px);
+    background:var(--surface-2);
+    border:1px solid var(--brass-dim);
+    border-radius:10px;
+    padding:14px 16px;
+    font-size:13.5px;
+    color:var(--ink);
+    z-index:80;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity .25s ease, transform .25s ease;
+    text-align:center;
+    line-height:1.5;
+  }
+  .toast.visible{
+    opacity:1;
+    transform:translateX(-50%) translateY(0);
+  }
+
+  /* ---------- Kiosk (reporting station) ---------- */
+  .phone.kiosk-mode .bottom-nav{ display:none; }
+  .kiosk-screen{
+    background:var(--bg);
+  }
+  .kiosk-exit{
+    position:absolute;
+    left:16px; top:16px;
+    background:none;
+    border:none;
+    color:var(--ink-faint);
+    font-family:'Heebo',sans-serif;
+    font-size:12.5px;
+    cursor:pointer;
+    z-index:5;
+    padding:6px;
+  }
+  .kiosk-header{
+    padding:52px 24px 6px;
+    text-align:center;
+  }
+  .kiosk-inst{
+    font-size:13px;
+    color:var(--brass-bright);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .kiosk-title{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:24px;
+    font-weight:700;
+    margin:0;
+    line-height:1.35;
+  }
+  .mitzvah-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    padding:20px 20px 140px;
+  }
+  .mitzvah-card{
+    background:var(--surface);
+    border:1.5px solid var(--hairline-strong);
+    border-radius:10px;
+    padding:18px 10px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .15s ease, background .15s ease, transform .1s ease;
+  }
+  .mitzvah-card:active{ transform:scale(0.97); }
+  .mitzvah-card.selected{
+    border-color:var(--brass);
+    background:rgba(201,162,39,0.1);
+  }
+  .mitzvah-card .em{ font-size:26px; display:block; margin-bottom:8px; }
+  .mitzvah-card .lb{ font-size:13.5px; font-weight:500; line-height:1.4; }
+  .kiosk-bar{
+    position:fixed;
+    bottom:0; left:50%;
+    transform:translateX(50%);
+    width:100%;
+    max-width:430px;
+    background:rgba(30,26,19,0.96);
+    backdrop-filter:blur(10px);
+    border-top:1px solid var(--hairline-strong);
+    padding:16px 20px 24px;
+    z-index:40;
+  }
+  .kiosk-bar-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .kiosk-selected-label{ font-size:13.5px; color:var(--ink-dim); }
+  .stepper{
+    display:flex;
+    align-items:center;
+    gap:14px;
+  }
+  .stepper button{
+    width:32px; height:32px;
+    border-radius:50%;
+    border:1px solid var(--hairline-strong);
+    background:var(--surface-2);
+    color:var(--ink);
+    font-size:16px;
+    cursor:pointer;
+  }
+  .stepper .count{ font-family:'Frank Ruhl Libre',serif; font-size:18px; font-weight:700; min-width:16px; text-align:center; }
+
+  .kiosk-success{
+    padding:100px 30px 40px;
+    text-align:center;
+  }
+  .kiosk-success .glyph{
+    font-size:52px;
+    margin-bottom:18px;
+  }
+  .kiosk-success h2{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:22px;
+    margin:0 0 10px;
+  }
+  .kiosk-success p{
+    color:var(--ink-dim);
+    font-size:14.5px;
+    line-height:1.6;
+    margin:0 0 28px;
+  }
+  .kiosk-success .idx-bump{
+    display:inline-block;
+    margin-bottom:28px;
+    padding:8px 16px;
+    border-radius:999px;
+    background:var(--up-bg);
+    color:var(--up);
+    font-size:13.5px;
+    font-weight:600;
+  }
+  .kiosk-success-actions{
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+
+  /* ---------- Admin screen ---------- */
+  .admin-back{
+    padding:16px 20px 0;
+  }
+  .admin-section{
+    padding:18px 20px;
+    border-top:1px solid var(--hairline);
+  }
+  .admin-section:first-of-type{ border-top:none; }
+  .admin-section h3{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:17px;
+    font-weight:700;
+    margin:0 0 4px;
+  }
+  .admin-section .hint{
+    font-size:12.5px;
+    color:var(--ink-faint);
+    margin:0 0 16px;
+  }
+  .field{ margin-bottom:12px; }
+  .field label{
+    display:block;
+    font-size:12.5px;
+    color:var(--ink-dim);
+    margin-bottom:6px;
+  }
+  .field input[type=text], .field input[type=number], .field select, .field textarea{
+    width:100%;
+    background:var(--surface);
+    border:1px solid var(--hairline-strong);
+    border-radius:8px;
+    padding:11px 13px;
+    color:var(--ink);
+    font-family:'Heebo',sans-serif;
+    font-size:14px;
+    outline:none;
+  }
+  .field textarea{ resize:vertical; min-height:60px; }
+  .field input:focus, .field select:focus, .field textarea:focus{ border-color:var(--brass-dim); }
+  .field-row{ display:flex; gap:10px; }
+  .field-row .field{ flex:1; }
+  .toggle-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:10px 0 4px;
+  }
+  .toggle-row .tl{ font-size:13.5px; }
+  .toggle-row .ts{ font-size:11.5px; color:var(--ink-faint); margin-top:2px; }
+  .switch{
+    position:relative;
+    width:42px; height:24px;
+    flex:0 0 auto;
+    cursor:pointer;
+  }
+  .switch input{ opacity:0; width:0; height:0; position:absolute; }
+  .switch .track{
+    position:absolute; inset:0;
+    background:var(--surface-2);
+    border:1px solid var(--hairline-strong);
+    border-radius:999px;
+    transition:background .15s ease;
+  }
+  .switch .knob{
+    position:absolute;
+    top:2px; right:2px;
+    width:18px; height:18px;
+    border-radius:50%;
+    background:var(--ink-faint);
+    transition:transform .15s ease, background .15s ease;
+  }
+  .switch input:checked + .track{ background:rgba(201,162,39,0.25); border-color:var(--brass-dim); }
+  .switch input:checked + .track .knob{ transform:translateX(-18px); background:var(--brass); }
+
+  .admin-list-row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:13px 0;
+    border-bottom:1px solid var(--hairline);
+    gap:10px;
+  }
+  .admin-list-name{ font-size:14px; font-weight:600; }
+  .admin-list-meta{ font-size:12px; color:var(--ink-faint); margin-top:2px; }
+  .admin-row-actions{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex:0 0 auto;
+  }
+  .del-btn{
+    background:none; border:none;
+    color:var(--down);
+    font-size:16px;
+    cursor:pointer;
+    padding:4px;
+  }
+
+  /* ---------- Signup / open account flow ---------- */
+  .signup-screen{ position:relative; }
+  .signup-exit{
+    position:absolute;
+    left:16px; top:16px;
+    background:none;
+    border:none;
+    color:var(--ink-faint);
+    font-family:'Heebo',sans-serif;
+    font-size:12.5px;
+    cursor:pointer;
+    z-index:5;
+    padding:6px;
+  }
+  .progress-bar{
+    display:flex;
+    gap:6px;
+    padding:52px 24px 0;
+  }
+  .progress-seg{
+    flex:1;
+    height:3px;
+    border-radius:2px;
+    background:var(--hairline-strong);
+  }
+  .progress-seg.done{ background:var(--brass); }
+  .signup-header{
+    padding:22px 24px 4px;
+  }
+  .signup-header h2{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:21px;
+    font-weight:700;
+    margin:0 0 6px;
+  }
+  .signup-header p{
+    font-size:13.5px;
+    color:var(--ink-dim);
+    line-height:1.6;
+    margin:0;
+  }
+  .step-panel{ padding:16px 24px 24px; }
+  .ltr-field{ direction:ltr; text-align:left; }
+  .otp-row{
+    display:flex;
+    gap:10px;
+    direction:ltr;
+    margin:8px 0 6px;
+  }
+  .otp-row input{
+    width:52px; height:58px;
+    text-align:center;
+    background:var(--surface);
+    border:1px solid var(--hairline-strong);
+    border-radius:8px;
+    color:var(--ink);
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:24px;
+    font-weight:700;
+    outline:none;
+  }
+  .otp-row input:focus{ border-color:var(--brass-dim); }
+  .otp-hint{
+    font-size:12px;
+    color:var(--ink-faint);
+    margin-bottom:18px;
+  }
+  .resend-link{
+    background:none; border:none;
+    color:var(--brass-bright);
+    font-family:'Heebo',sans-serif;
+    font-size:13px;
+    cursor:pointer;
+    padding:0 0 20px;
+    display:block;
+  }
+  .signup-footer{
+    padding:10px 24px 30px;
+    display:flex;
+    flex-direction:column;
+    gap:10px;
+  }
+  .signup-done{
+    padding:90px 30px 40px;
+    text-align:center;
+  }
+  .signup-done .check{
+    width:64px; height:64px;
+    border-radius:50%;
+    background:var(--up-bg);
+    border:1.5px solid var(--up);
+    color:var(--up);
+    font-size:28px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:0 auto 22px;
+  }
+  .signup-done h2{
+    font-family:'Frank Ruhl Libre',serif;
+    font-size:21px;
+    margin:0 0 10px;
+  }
+  .signup-done p{
+    color:var(--ink-dim);
+    font-size:14px;
+    line-height:1.6;
+    margin:0 0 30px;
+  }
+  .account-bar{
+    margin:18px 20px 0;
+    background:var(--surface);
+    border:1px solid var(--hairline);
+    border-radius:10px;
+    padding:14px 16px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .account-bar .nm{ font-weight:600; font-size:14px; }
+  .account-bar .cc{ font-size:12px; color:var(--ink-faint); margin-top:3px; direction:ltr; text-align:right; }
+  .account-bar .logout{
+    background:none; border:none;
+    color:var(--ink-faint);
+    font-size:12px;
+    cursor:pointer;
+  }
+
+  .footnote{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-faint);
+    padding:6px 30px 20px;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ transition-duration:0.01ms !important; animation-duration:0.01ms !important; }
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- ============ MARKET SCREEN ============ -->
+  <div class="screen visible" id="screen-market">
+    <div class="app-header">
+      <button class="admin-entry" onclick="switchScreen('admin')">⚙ ניהול</button>
+      <h1 class="app-title">בורסת המצוות</h1>
+      <p class="app-sub">מעקב אחר היקף פעילות במוסדות הקהילה</p>
+    </div>
+
+    <div class="index-hero">
+      <div class="index-label">מדד הפעילות הכללי</div>
+      <div class="index-row">
+        <span class="index-value num" id="index-value">0</span>
+        <span class="index-change num" id="index-change"></span>
+      </div>
+      <svg class="index-chart" id="index-chart" viewBox="0 0 320 64" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="controls">
+      <input class="search-input" id="search-input" type="text" placeholder="חיפוש מוסד לפי שם…">
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <div class="list" id="market-list"></div>
+  </div>
+
+  <!-- ============ DETAIL SCREEN ============ -->
+  <div class="screen" id="screen-detail">
+    <div class="detail-header">
+      <button class="back-btn" onclick="goToMarket()"><span class="arrow">→</span> חזרה לשוק</button>
+      <div class="detail-title-row">
+        <div>
+          <h2 class="detail-name" id="d-name"></h2>
+          <span class="detail-tag"><span class="cat-dot" id="d-dot"></span><span id="d-cat"></span> · <span id="d-loc"></span></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="detail-price-block">
+      <span class="detail-price num" id="d-price"></span>
+      <span class="index-change num" id="d-change"></span>
+    </div>
+
+    <div class="detail-chart-wrap">
+      <svg class="detail-chart" id="d-chart" viewBox="0 0 320 130" preserveAspectRatio="none"></svg>
+    </div>
+
+    <div class="range-tabs" id="range-tabs"></div>
+
+    <div class="detail-section" style="border-top:none; padding-top:0;">
+      <h3>על המוסד</h3>
+      <p id="d-desc"></p>
+    </div>
+
+    <div class="detail-section">
+      <h3>נתוני פעילות בפועל</h3>
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="v num" id="d-activity-val"></div>
+          <div class="l" id="d-activity-label"></div>
+        </div>
+        <div class="stat-box">
+          <div class="v num" id="d-participants-val"></div>
+          <div class="l" id="d-participants-label">משתתפים/תורמים פעילים</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="d-holding-wrap" style="padding:0 20px; margin-top:14px; display:none;">
+      <div class="holding-note">
+        <span>המניות שבבעלותך</span>
+        <span class="num" id="d-holding-shares"></span>
+      </div>
+    </div>
+
+    <div id="d-station-wrap" style="padding:16px 20px 0; display:none;">
+      <button class="btn-secondary" onclick="openKiosk()">🖥 פתח עמדת דיווח מצוות במוסד זה</button>
+    </div>
+
+    <div class="buy-cta-wrap">
+      <button class="btn-primary" onclick="openBuySheet()">קנה מניה במוסד זה</button>
+    </div>
+  </div>
+
+  <!-- ============ PORTFOLIO SCREEN ============ -->
+  <div class="screen" id="screen-portfolio">
+    <div class="app-header">
+      <h1 class="app-title">תיק הזכויות שלי</h1>
+      <p class="app-sub">המניות שרכשת במוסדות הקהילה</p>
+    </div>
+
+    <div id="account-bar-wrap"></div>
+    <div id="portfolio-body"></div>
+  </div>
+
+  <!-- ============ KIOSK SCREEN (mitzvah reporting station) ============ -->
+  <div class="screen kiosk-screen" id="screen-kiosk" style="position:relative;">
+    <button class="kiosk-exit" onclick="closeKiosk()">✕ יציאה מהעמדה</button>
+
+    <div id="kiosk-select-view">
+      <div class="kiosk-header">
+        <div class="kiosk-inst" id="k-inst-name"></div>
+        <h2 class="kiosk-title">איזו מצווה עשית היום?</h2>
+      </div>
+      <div class="mitzvah-grid" id="mitzvah-grid"></div>
+    </div>
+
+    <div id="kiosk-success-view" style="display:none;">
+      <div class="kiosk-success">
+        <div class="glyph">✨</div>
+        <h2>תודה, נרשם בהצלחה!</h2>
+        <p id="k-success-text"></p>
+        <div class="idx-bump" id="k-idx-bump"></div>
+        <div class="kiosk-success-actions">
+          <button class="btn-primary" onclick="kioskReportAnother()">דיווח על מצווה נוספת</button>
+          <button class="btn-secondary" onclick="closeKiosk()">סיום וחזרה</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="kiosk-bar" id="kiosk-bar" style="display:none;">
+      <div class="kiosk-bar-row">
+        <span class="kiosk-selected-label" id="kiosk-selected-label"></span>
+        <div class="stepper">
+          <button onclick="kioskStep(1)">+</button>
+          <span class="count num" id="kiosk-count">1</span>
+          <button onclick="kioskStep(-1)">−</button>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="submitKioskReport()">שלח דיווח</button>
+    </div>
+  </div>
+
+  <!-- ============ ADMIN SCREEN ============ -->
+  <div class="screen" id="screen-admin">
+    <div class="admin-back">
+      <button class="back-btn" onclick="switchScreen('market')"><span class="arrow">→</span> חזרה לשוק</button>
+    </div>
+    <div class="app-header" style="border-bottom:none; padding-top:0;">
+      <h1 class="app-title">ניהול הבורסה</h1>
+      <p class="app-sub">הוספת מוסדות חדשים והפעלת עמדות דיווח מצוות</p>
+    </div>
+
+    <div class="admin-section">
+      <h3>הוספת מוסד חדש</h3>
+      <p class="hint">לדוגמה: בית חב"ד, בית כנסת, עמותת חסד או מוסד לימוד נוסף</p>
+
+      <div class="field">
+        <label>שם המוסד</label>
+        <input type="text" id="f-name" placeholder='למשל: בית חב"ד רעננה'>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>קטגוריה</label>
+          <select id="f-cat"></select>
+        </div>
+        <div class="field">
+          <label>מיקום</label>
+          <input type="text" id="f-loc" placeholder="עיר">
+        </div>
+      </div>
+      <div class="field">
+        <label>תיאור קצר</label>
+        <textarea id="f-desc" placeholder="במה עוסק המוסד ומה מייחד אותו"></textarea>
+      </div>
+      <div class="field">
+        <label>תווית נתון הפעילות (מה נספר בפועל)</label>
+        <input type="text" id="f-activity-label" placeholder='למשל: "ביקורים בעמדה החודש"'>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>ערך פעילות התחלתי</label>
+          <input type="number" id="f-activity-val" placeholder="0">
+        </div>
+        <div class="field">
+          <label>משתתפים/תורמים</label>
+          <input type="number" id="f-participants" placeholder="0">
+        </div>
+      </div>
+      <div class="field">
+        <label>מחיר פתיחה למניה (₪)</label>
+        <input type="number" id="f-base-price" placeholder="100">
+      </div>
+
+      <div class="toggle-row">
+        <div>
+          <div class="tl">הפעלת עמדת דיווח מצוות</div>
+          <div class="ts">מאפשר למבקרים במקום לדווח על מצווה שעשו, ולהעלות בכך את המדד</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="f-station">
+          <span class="track"><span class="knob"></span></span>
+        </label>
+      </div>
+
+      <div style="height:6px;"></div>
+      <button class="btn-primary" onclick="addInstitution()">הוסף מוסד לבורסה</button>
+    </div>
+
+    <div class="admin-section">
+      <h3>מוסדות קיימים</h3>
+      <p class="hint">הפעלה/כיבוי של עמדת דיווח מצוות, או הסרה מהבורסה</p>
+      <div id="admin-list"></div>
+    </div>
+  </div>
+
+  <!-- ============ SIGNUP SCREEN (opening an investment account) ============ -->
+  <div class="screen signup-screen" id="screen-signup">
+    <button class="signup-exit" onclick="cancelSignup()">✕ ביטול</button>
+    <div class="progress-bar" id="signup-progress">
+      <div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div><div class="progress-seg"></div>
+    </div>
+
+    <!-- Step 1: personal details -->
+    <div class="signup-step" id="signup-step-1">
+      <div class="signup-header">
+        <h2>פתיחת תיק השקעה</h2>
+        <p>כדי לרכוש מניה ולעקוב אחרי הזכויות שצברת, נפתח עבורך תיק אישי. זה לוקח פחות מדקה.</p>
+      </div>
+      <div class="step-panel">
+        <div class="field">
+          <label>שם מלא</label>
+          <input type="text" id="su-name" placeholder="ישראל ישראלי">
+        </div>
+        <div class="field">
+          <label>מספר טלפון נייד</label>
+          <input type="text" class="ltr-field" id="su-phone" placeholder="050-1234567">
+        </div>
+      </div>
+      <div class="signup-footer">
+        <button class="btn-primary" onclick="signupStep1Next()">המשך</button>
+      </div>
+    </div>
+
+    <!-- Step 2: OTP -->
+    <div class="signup-step" id="signup-step-2" style="display:none;">
+      <div class="signup-header">
+        <h2>אימות מספר טלפון</h2>
+        <p id="su-otp-sub"></p>
+      </div>
+      <div class="step-panel">
+        <div class="otp-row">
+          <input type="text" maxlength="1" inputmode="numeric" data-i="0">
+          <input type="text" maxlength="1" inputmode="numeric" data-i="1">
+          <input type="text" maxlength="1" inputmode="numeric" data-i="2">
+          <input type="text" maxlength="1" inputmode="numeric" data-i="3">
+        </div>
+        <div class="otp-hint">לצורך ההדגמה, ניתן להזין כל 4 ספרות</div>
+        <button class="resend-link" onclick="showToast('קוד נשלח שוב')">לא קיבלת קוד? שלח שוב</button>
+      </div>
+      <div class="signup-footer">
+        <button class="btn-primary" id="su-otp-btn" onclick="signupStep2Next()" disabled>אמת קוד</button>
+        <button class="btn-secondary" onclick="signupBack(1)">חזרה</button>
+      </div>
+    </div>
+
+    <!-- Step 3: payment method -->
+    <div class="signup-step" id="signup-step-3" style="display:none;">
+      <div class="signup-header">
+        <h2>הוספת אמצעי תשלום</h2>
+        <p>האמצעי ישמש לרכישת מניות (תרומות בפועל) בבורסה. הפרטים מוצפנים ונשמרים באופן מאובטח.</p>
+      </div>
+      <div class="step-panel">
+        <div class="field">
+          <label>מספר כרטיס אשראי</label>
+          <input type="text" class="ltr-field" id="su-card-num" placeholder="0000 0000 0000 0000" maxlength="19">
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label>תוקף (MM/YY)</label>
+            <input type="text" class="ltr-field" id="su-card-exp" placeholder="MM/YY" maxlength="5">
+          </div>
+          <div class="field">
+            <label>CVV</label>
+            <input type="text" class="ltr-field" id="su-card-cvv" placeholder="000" maxlength="4">
+          </div>
+        </div>
+        <div class="field">
+          <label>שם בעל הכרטיס</label>
+          <input type="text" id="su-card-name" placeholder="כפי שמופיע על הכרטיס">
+        </div>
+      </div>
+      <div class="signup-footer">
+        <button class="btn-primary" onclick="signupStep3Next()">שמור והמשך</button>
+        <button class="btn-secondary" onclick="signupBack(2)">חזרה</button>
+      </div>
+    </div>
+
+    <!-- Step 4: done -->
+    <div class="signup-step" id="signup-step-4" style="display:none;">
+      <div class="signup-done">
+        <div class="check">✓</div>
+        <h2>תיק ההשקעה שלך נפתח בהצלחה</h2>
+        <p id="su-done-text">מעכשיו תוכל לרכוש מניות ולעקוב אחרי הזכויות שצברת בכל מוסד.</p>
+        <button class="btn-primary" id="su-done-btn" onclick="finishSignup()">המשך לרכישה</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ BOTTOM NAV ============ -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" id="nav-market" onclick="switchScreen('market')">
+      <span class="ico">◈</span>שוק
+    </button>
+    <button class="nav-btn" id="nav-portfolio" onclick="switchScreen('portfolio')">
+      <span class="ico">✦</span>תיק שלי
+    </button>
+  </div>
+
+  <!-- ============ BUY SHEET ============ -->
+  <div class="sheet-overlay" id="sheet-overlay" onclick="if(event.target===this) closeBuySheet()">
+    <div class="sheet">
+      <div class="sheet-handle"></div>
+      <h3 class="sheet-title" id="sheet-name"></h3>
+      <div class="sheet-sub">רכישת זכות במוסד באמצעות תרומה כספית</div>
+      <div class="sheet-price-line">
+        <span>מחיר נוכחי למניה</span>
+        <span class="num" id="sheet-price"></span>
+      </div>
+      <div class="amount-field">
+        <span>₪</span>
+        <input type="number" id="amount-input" placeholder="0" inputmode="numeric" oninput="onAmountInput()">
+      </div>
+      <div class="quick-amounts" id="quick-amounts"></div>
+      <div class="shares-preview" id="shares-preview">הזן סכום כדי לראות כמה מניות תקבל</div>
+      <button class="btn-primary" id="confirm-buy-btn" onclick="confirmBuy()" disabled>אשר תרומה</button>
+      <div style="height:8px;"></div>
+      <button class="btn-secondary" onclick="closeBuySheet()">ביטול</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="footnote">מוקאפ להדגמה בלבד · אינו משקף מסחר פיננסי אמיתי</div>
+</div>
+
+<script>
+/* ---------------- Seeded RNG + trend generator ---------------- */
+function mulberry32(seed){
+  return function(){
+    seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    let t = Math.imul(seed ^ seed >>> 15, 1 | seed);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  }
+}
+function genTrend(seed, points, base, vol, drift){
+  const rng = mulberry32(seed);
+  const out = [base];
+  for(let i=1;i<points;i++){
+    const step = (rng()-0.5)*2*vol + drift;
+    let v = out[i-1]*(1+step);
+    if(v < base*0.55) v = base*0.55 + rng()*2;
+    out.push(v);
+  }
+  return out.map(v=>+v.toFixed(2));
+}
+
+/* ---------------- Categories ---------------- */
+const CATS = {
+  synagogue: {label:'בתי כנסת', color:'#c9a227'},
+  chabad:    {label:'בתי חב"ד', color:'#b3574a'},
+  yeshiva:   {label:'ישיבות וכוללים', color:'#7a9b6e'},
+  chesed:    {label:'חסד', color:'#c06a52'},
+  torah:     {label:'חינוך ותורה', color:'#8aa4b8'},
+};
+
+/* Mitzvah types available at a reporting station */
+const MITZVAH_TYPES = [
+  {id:'candles', label:'הדלקת נרות שבת', icon:'🕯️', weight:0.8},
+  {id:'tefillin', label:'הנחת תפילין', icon:'📿', weight:0.6},
+  {id:'tzedakah', label:'נתינת צדקה', icon:'🪙', weight:0.5},
+  {id:'torah_study', label:'לימוד תורה', icon:'📖', weight:0.7},
+  {id:'bikur', label:'ביקור חולים', icon:'🤝', weight:0.9},
+  {id:'tehilim', label:'אמירת תהילים', icon:'🙏', weight:0.4},
+  {id:'minyan', label:'תפילה במניין', icon:'✡️', weight:1.0},
+  {id:'chesed_act', label:'מעשה חסד אישי', icon:'💛', weight:0.6},
+];
+
+/* ---------------- Institutions data ---------------- */
+const institutions = [
+  {
+    id:'ahavat-tzion', name:'בית כנסת "אהבת ציון"', cat:'synagogue', loc:'ירושלים',
+    desc:'קהילה ותיקה בשכונת קטמון, פועלת כארבעים שנה סביב תפילות במניין, שיעורי תורה יומיים וארגון חסד שכונתי.',
+    activityLabel:'תפילות במניין השבוע', activityVal:63,
+    participants:340, seed:11, base:128
+  },
+  {
+    id:'netivot-hatorah', name:'ישיבת "נתיבות התורה"', cat:'yeshiva', loc:'בני ברק',
+    desc:'ישיבה גדולה המכשירה בחורים ללימוד עיוני מעמיק, עם דגש על סדרי לימוד ארוכים וחברותות קבועות.',
+    activityLabel:'לומדים פעילים בישיבה', activityVal:212,
+    participants:212, seed:22, base:96
+  },
+  {
+    id:'yad-chama', name:'עמותת "יד חמה"', cat:'chesed', loc:'בת ים',
+    desc:'הפצת ארוחות חמות למשפחות נזקקות וקשישים בודדים, באמצעות רשת מתנדבים שכונתית.',
+    activityLabel:'ארוחות שחולקו החודש', activityVal:1840,
+    participants:95, seed:33, base:74
+  },
+  {
+    id:'or-hachaim', name:'כולל "אור החיים"', cat:'yeshiva', loc:'אלעד',
+    desc:'כולל אברכים המקיים סדרי לימוד בוקר וערב, ומעביר שיעורי דף יומי פתוחים לציבור הרחב.',
+    activityLabel:'שיעורי דף יומי השבוע', activityVal:28,
+    participants:54, seed:44, base:112
+  },
+  {
+    id:'chabad-ks', name:'בית חב"ד כפר סבא', cat:'chabad', loc:'כפר סבא',
+    desc:'מרכז קהילתי המארח תפילות, אירועי חג ופעילות נוער, ומשמש כתובת לכל יהודי בעיר ללא הבדל רקע.',
+    activityLabel:'אירועי קהילה החודש', activityVal:14,
+    participants:430, seed:55, base:151, hasStation:true
+  },
+  {
+    id:'lev-tahor', name:'עמותת "לב טהור"', cat:'chesed', loc:'פתח תקווה',
+    desc:'ביקור חולים בבתי חולים ובבתים, ליווי משפחות במשבר רפואי וסיוע לוגיסטי בזמן אשפוז.',
+    activityLabel:'ביקורים בבתי חולים החודש', activityVal:310,
+    participants:68, seed:66, base:88
+  },
+  {
+    id:'beit-yaakov', name:'תלמוד תורה "בית יעקב"', cat:'torah', loc:'בני ברק',
+    desc:'מוסד חינוכי לבנות המשלב לימודי קודש וכישורי חיים, עם ליווי אישי לכל תלמידה.',
+    activityLabel:'תלמידות פעילות', activityVal:540,
+    participants:540, seed:77, base:141
+  },
+  {
+    id:'ptechu-li', name:'גמ"ח "פתחו לי"', cat:'chesed', loc:'ירושלים',
+    desc:'קרן גמילות חסדים המעניקה הלוואות ללא ריבית למשפחות בקשיים זמניים, במימון תרומות הציבור.',
+    activityLabel:'הלוואות שניתנו החודש', activityVal:47,
+    participants:1200, seed:88, base:103
+  },
+  {
+    id:'halacha-lemaase', name:'מכון "הלכה למעשה"', cat:'torah', loc:'מודיעין עילית',
+    desc:'מכון תורני המפיק שיעורי הלכה מוקלטים ומעביר אותם דרך קווי טלפון ואפליקציה לציבור הרחב.',
+    activityLabel:'שיעורים מוקלטים החודש', activityVal:96,
+    participants:3400, seed:99, base:67
+  },
+];
+
+institutions.forEach(inst=>{
+  inst.trend = genTrend(inst.seed, 120, inst.base, 0.02, 0.0009);
+  inst.price = inst.trend[inst.trend.length-1];
+  inst.prevPrice = inst.trend[inst.trend.length-2];
+  inst.change = (inst.price - inst.prevPrice) / inst.prevPrice * 100;
+});
+
+const RANGES = [
+  {key:'week', label:'שבוע', n:7},
+  {key:'month', label:'חודש', n:30},
+  {key:'quarter', label:'רבעון', n:90},
+  {key:'all', label:'הכל', n:120},
+];
+
+/* ---------------- State ---------------- */
+const state = {
+  screen:'market',
+  filter:'all',
+  search:'',
+  selectedId:null,
+  range:'month',
+  portfolio:{}, // id -> {shares, invested}
+  account:null, // {name, phone, cardLast4, cardName}
+  pendingAfterSignup:null,
+};
+
+/* ---------------- Formatting helpers ---------------- */
+const fmt = n => n.toLocaleString('he-IL', {maximumFractionDigits:2, minimumFractionDigits:2});
+const fmtInt = n => Math.round(n).toLocaleString('he-IL');
+function changeSpan(change){
+  const cls = change >= 0 ? 'up' : 'down';
+  const arrow = change >= 0 ? '▲' : '▼';
+  const sign = change >= 0 ? '+' : '';
+  return `<span class="${cls}">${arrow} ${sign}${change.toFixed(2)}%</span>`;
+}
+
+/* ---------------- SVG chart builders ---------------- */
+function sparklinePath(data, w, h, pad=3){
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max-min) || 1;
+  const step = w/(data.length-1);
+  return data.map((v,i)=>{
+    const x = i*step;
+    const y = h - pad - ((v-min)/range)*(h-pad*2);
+    return `${i===0?'M':'L'}${x.toFixed(1)},${y.toFixed(1)}`;
+  }).join(' ');
+}
+function renderSparkline(el, data, color){
+  const w=64,h=30;
+  const d = sparklinePath(data,w,h);
+  el.innerHTML = `<path d="${d}" fill="none" stroke="${color}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+}
+function renderBigChart(el, data, color){
+  const w=320,h=130,pad=8;
+  const d = sparklinePath(data,w,h-24,pad).split('').join(''); // reserve bottom space
+  const min = Math.min(...data), max = Math.max(...data);
+  const range = (max-min)||1;
+  const step = w/(data.length-1);
+  const pts = data.map((v,i)=>{
+    const x=i*step;
+    const y = (h-24) - pad - ((v-min)/range)*((h-24)-pad*2);
+    return [x,y];
+  });
+  const linePath = pts.map((p,i)=> `${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${h-24} L0,${h-24} Z`;
+  const gridLines = [0.25,0.5,0.75].map(f=>{
+    const y = (h-24)*f;
+    return `<line x1="0" y1="${y}" x2="${w}" y2="${y}" stroke="var(--hairline)" stroke-width="1"/>`;
+  }).join('');
+  const gradId = 'grad-'+Math.random().toString(36).slice(2,8);
+  el.innerHTML = `
+    <defs>
+      <linearGradient id="${gradId}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${color}" stop-opacity="0.28"/>
+        <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    ${gridLines}
+    <path d="${areaPath}" fill="url(#${gradId})" stroke="none"/>
+    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" id="chart-line-path"/>
+  `;
+  const linePathEl = el.querySelector('#chart-line-path');
+  const len = linePathEl.getTotalLength();
+  linePathEl.style.strokeDasharray = len;
+  linePathEl.style.strokeDashoffset = len;
+  linePathEl.getBoundingClientRect();
+  linePathEl.style.transition = 'stroke-dashoffset .9s cubic-bezier(.2,.8,.2,1)';
+  requestAnimationFrame(()=>{ linePathEl.style.strokeDashoffset = 0; });
+}
+
+/* ---------------- Index hero ---------------- */
+function computeIndex(){
+  const week = institutions.map(i=>i.trend.slice(-7));
+  const todayAvg = institutions.reduce((s,i)=>s+i.price,0)/institutions.length;
+  const prevAvg = institutions.reduce((s,i)=>s+i.prevPrice,0)/institutions.length;
+  const change = (todayAvg-prevAvg)/prevAvg*100;
+  const trend = [];
+  for(let d=0; d<40; d++){
+    let sum=0;
+    institutions.forEach(i=> sum += i.trend[i.trend.length-40+d] || i.trend[0]);
+    trend.push(sum/institutions.length);
+  }
+  return {value: todayAvg, change, trend};
+}
+function renderIndexHero(){
+  const idx = computeIndex();
+  const valEl = document.getElementById('index-value');
+  const chgEl = document.getElementById('index-change');
+  chgEl.innerHTML = changeSpan(idx.change);
+  const chartEl = document.getElementById('index-chart');
+  const color = idx.change >= 0 ? getComputedStyle(document.documentElement).getPropertyValue('--up') : getComputedStyle(document.documentElement).getPropertyValue('--down');
+  // simple sparkline styled bigger
+  const w=320,h=64,pad=4;
+  const min=Math.min(...idx.trend), max=Math.max(...idx.trend);
+  const range=(max-min)||1;
+  const step=w/(idx.trend.length-1);
+  const pts = idx.trend.map((v,i)=>[i*step, h-pad-((v-min)/range)*(h-pad*2)]);
+  const linePath = pts.map((p,i)=>`${i===0?'M':'L'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+  const areaPath = linePath + ` L${pts[pts.length-1][0].toFixed(1)},${h} L0,${h} Z`;
+  chartEl.innerHTML = `
+    <defs><linearGradient id="idxgrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="${color}" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
+    </linearGradient></defs>
+    <path d="${areaPath}" fill="url(#idxgrad)" stroke="none"/>
+    <path d="${linePath}" fill="none" stroke="${color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  `;
+  // count-up animation
+  const target = idx.value;
+  const dur = 750;
+  const t0 = performance.now();
+  function tick(now){
+    const p = Math.min(1,(now-t0)/dur);
+    const eased = 1-Math.pow(1-p,3);
+    valEl.textContent = fmt(target*eased);
+    if(p<1) requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ---------------- Market list ---------------- */
+function renderChips(){
+  const wrap = document.getElementById('chips');
+  const all = [{key:'all', label:'כל הקטגוריות'}].concat(
+    Object.entries(CATS).map(([key,v])=>({key,label:v.label}))
+  );
+  wrap.innerHTML = all.map(c=>
+    `<button class="chip ${state.filter===c.key?'active':''}" data-key="${c.key}">${c.label}</button>`
+  ).join('');
+  wrap.querySelectorAll('.chip').forEach(btn=>{
+    btn.onclick = ()=>{ state.filter = btn.dataset.key; renderMarketList(); renderChips(); };
+  });
+}
+function renderMarketList(){
+  const list = document.getElementById('market-list');
+  let items = institutions.filter(i=>
+    (state.filter==='all' || i.cat===state.filter) &&
+    (state.search==='' || i.name.includes(state.search) || i.loc.includes(state.search))
+  );
+  if(items.length===0){
+    list.innerHTML = `<div class="empty-hint">לא נמצאו מוסדות התואמים את החיפוש</div>`;
+    return;
+  }
+  list.innerHTML = items.map(i=>{
+    const cat = CATS[i.cat];
+    return `
+    <div class="row" data-id="${i.id}">
+      <div class="row-main">
+        <div class="row-top">
+          <span class="cat-dot" style="background:${cat.color}"></span>
+          <span class="row-name">${i.name}</span>
+        </div>
+        <div class="row-meta">${cat.label} · ${i.loc}</div>
+      </div>
+      <svg class="row-spark" id="spark-${i.id}" viewBox="0 0 64 30"></svg>
+      <div class="row-price">
+        <div class="row-price-val num">${fmt(i.price)}</div>
+        <div class="row-price-chg num">${changeSpan(i.change)}</div>
+      </div>
+    </div>`;
+  }).join('');
+  items.forEach(i=>{
+    const el = document.getElementById(`spark-${i.id}`);
+    const color = i.change>=0 ? getComputedStyle(document.documentElement).getPropertyValue('--up') : getComputedStyle(document.documentElement).getPropertyValue('--down');
+    renderSparkline(el, i.trend.slice(-20), color.trim());
+  });
+  list.querySelectorAll('.row').forEach(row=>{
+    row.onclick = ()=> openDetail(row.dataset.id);
+  });
+}
+
+/* ---------------- Detail screen ---------------- */
+function openDetail(id){
+  state.selectedId = id;
+  state.range = 'month';
+  renderDetail();
+  switchScreen('detail', true);
+}
+function goToMarket(){ switchScreen('market'); }
+function renderDetail(){
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  const cat = CATS[inst.cat];
+  document.getElementById('d-name').textContent = inst.name;
+  document.getElementById('d-dot').style.background = cat.color;
+  document.getElementById('d-cat').textContent = cat.label;
+  document.getElementById('d-loc').textContent = inst.loc;
+  document.getElementById('d-price').textContent = fmt(inst.price);
+  document.getElementById('d-change').innerHTML = changeSpan(inst.change) + ' <span style="color:var(--ink-faint); font-weight:400;">היום</span>';
+  document.getElementById('d-desc').textContent = inst.desc;
+  document.getElementById('d-activity-val').textContent = fmtInt(inst.activityVal);
+  document.getElementById('d-activity-label').textContent = inst.activityLabel;
+  document.getElementById('d-participants-val').textContent = fmtInt(inst.participants);
+
+  document.getElementById('d-station-wrap').style.display = inst.hasStation ? 'block' : 'none';
+
+  const holding = state.portfolio[inst.id];
+  const holdWrap = document.getElementById('d-holding-wrap');
+  if(holding && holding.shares > 0){
+    holdWrap.style.display = 'block';
+    document.getElementById('d-holding-shares').textContent = fmt(holding.shares) + ' מניות';
+  } else {
+    holdWrap.style.display = 'none';
+  }
+
+  renderRangeTabs();
+  renderDetailChart();
+}
+function renderRangeTabs(){
+  const wrap = document.getElementById('range-tabs');
+  wrap.innerHTML = RANGES.map(r=>
+    `<button class="range-tab ${state.range===r.key?'active':''}" data-key="${r.key}">${r.label}</button>`
+  ).join('');
+  wrap.querySelectorAll('.range-tab').forEach(btn=>{
+    btn.onclick = ()=>{ state.range = btn.dataset.key; renderRangeTabs(); renderDetailChart(); };
+  });
+}
+function renderDetailChart(){
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  const r = RANGES.find(r=>r.key===state.range);
+  const data = inst.trend.slice(-r.n);
+  const color = inst.change>=0 ? getComputedStyle(document.documentElement).getPropertyValue('--up').trim() : getComputedStyle(document.documentElement).getPropertyValue('--down').trim();
+  renderBigChart(document.getElementById('d-chart'), data, color);
+}
+
+/* ---------------- Buy sheet ---------------- */
+const QUICK = [50,100,250,500];
+function openBuySheet(){
+  if(!state.account){
+    state.pendingAfterSignup = 'buy';
+    openSignup();
+    return;
+  }
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  document.getElementById('sheet-name').textContent = inst.name;
+  document.getElementById('sheet-price').innerHTML = `<span class="num">${fmt(inst.price)}</span> ₪ / מניה`;
+  document.getElementById('amount-input').value = '';
+  document.getElementById('shares-preview').textContent = 'הזן סכום כדי לראות כמה מניות תקבל';
+  document.getElementById('confirm-buy-btn').disabled = true;
+  const qw = document.getElementById('quick-amounts');
+  qw.innerHTML = QUICK.map(a=>`<button data-amt="${a}">₪${a}</button>`).join('');
+  qw.querySelectorAll('button').forEach(b=>{
+    b.onclick = ()=>{
+      document.getElementById('amount-input').value = b.dataset.amt;
+      onAmountInput();
+    };
+  });
+  document.getElementById('sheet-overlay').classList.add('visible');
+}
+function closeBuySheet(){
+  document.getElementById('sheet-overlay').classList.remove('visible');
+}
+function onAmountInput(){
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  const amt = parseFloat(document.getElementById('amount-input').value) || 0;
+  const preview = document.getElementById('shares-preview');
+  const btn = document.getElementById('confirm-buy-btn');
+  document.querySelectorAll('#quick-amounts button').forEach(b=>{
+    b.classList.toggle('sel', parseFloat(b.dataset.amt)===amt);
+  });
+  if(amt > 0){
+    const shares = amt / inst.price;
+    preview.innerHTML = `בתמורה ל-₪${amt} תקבל <b>${fmt(shares)}</b> מניות במחיר נוכחי`;
+    btn.disabled = false;
+    btn.textContent = `אשר תרומה של ₪${amt.toLocaleString('he-IL')}`;
+  } else {
+    preview.textContent = 'הזן סכום כדי לראות כמה מניות תקבל';
+    btn.disabled = true;
+    btn.textContent = 'אשר תרומה';
+  }
+}
+function confirmBuy(){
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  const amt = parseFloat(document.getElementById('amount-input').value) || 0;
+  if(amt <= 0) return;
+  const shares = amt / inst.price;
+  if(!state.portfolio[inst.id]) state.portfolio[inst.id] = {shares:0, invested:0};
+  state.portfolio[inst.id].shares += shares;
+  state.portfolio[inst.id].invested += amt;
+  closeBuySheet();
+  showToast(`התרומה בוצעה — נוספו ${fmt(shares)} מניות של ${inst.name} לתיק שלך`);
+  renderDetail();
+}
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('visible');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=> t.classList.remove('visible'), 3200);
+}
+
+/* ---------------- Portfolio screen ---------------- */
+function renderAccountBar(){
+  const wrap = document.getElementById('account-bar-wrap');
+  if(!state.account){ wrap.innerHTML=''; return; }
+  wrap.innerHTML = `
+    <div class="account-bar">
+      <div>
+        <div class="nm">${state.account.name}</div>
+        <div class="cc">כרטיס המסתיים ב-${state.account.cardLast4}</div>
+      </div>
+      <button class="logout" onclick="logoutAccount()">התנתקות</button>
+    </div>
+  `;
+}
+function logoutAccount(){
+  state.account = null;
+  renderAccountBar();
+  showToast('התנתקת מהחשבון');
+}
+function renderPortfolio(){
+  renderAccountBar();
+  const body = document.getElementById('portfolio-body');
+  const ids = Object.keys(state.portfolio).filter(id=>state.portfolio[id].shares>0);
+  if(ids.length===0){
+    const msg = state.account
+      ? 'עדיין לא רכשת מניות. בחר מוסד בשוק כדי לקנות את המניה הראשונה שלך.'
+      : 'עדיין לא פתחת תיק השקעה. בחר מוסד בשוק ולחץ "קנה מניה" — פתיחת התיק לוקחת פחות מדקה.';
+    body.innerHTML = `
+      <div class="empty-portfolio">
+        <div class="glyph">✦</div>
+        <p>${msg}</p>
+        <button class="btn-primary" onclick="switchScreen('market')">מעבר לשוק</button>
+      </div>`;
+    return;
+  }
+  let totalValue = 0, totalInvested = 0;
+  const rows = ids.map(id=>{
+    const inst = institutions.find(i=>i.id===id);
+    const h = state.portfolio[id];
+    const value = h.shares * inst.price;
+    totalValue += value;
+    totalInvested += h.invested;
+    const changeVsInvested = ((value - h.invested)/h.invested)*100;
+    return {inst, h, value, changeVsInvested};
+  });
+  const totalChange = totalInvested>0 ? ((totalValue-totalInvested)/totalInvested*100) : 0;
+
+  body.innerHTML = `
+    <div class="portfolio-hero">
+      <div class="portfolio-total-label">שווי כולל של התיק</div>
+      <div class="portfolio-total-val num">₪${fmt(totalValue)}</div>
+      <div class="portfolio-total-chg num">${changeSpan(totalChange)} <span style="color:var(--ink-faint); font-weight:400; font-size:13px;">ביחס לסכום שנתרם</span></div>
+    </div>
+    <div class="holdings-list">
+      ${rows.map(r=>`
+        <div class="holding-row" data-id="${r.inst.id}">
+          <div>
+            <div class="holding-name">${r.inst.name}</div>
+            <div class="holding-meta num">${fmt(r.h.shares)} מניות · ₪${fmt(r.h.invested)} נתרמו</div>
+          </div>
+          <div class="holding-right">
+            <div class="holding-val num">₪${fmt(r.value)}</div>
+            <div class="holding-chg num">${changeSpan(r.changeVsInvested)}</div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+  body.querySelectorAll('.holding-row').forEach(row=>{
+    row.onclick = ()=> openDetail(row.dataset.id);
+  });
+}
+
+/* ---------------- Screen switching ---------------- */
+function switchScreen(name){
+  state.screen = name;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.getElementById(`screen-${name}`).classList.add('visible');
+  document.getElementById('nav-market').classList.toggle('active', name==='market');
+  document.getElementById('nav-portfolio').classList.toggle('active', name==='portfolio');
+  document.querySelector('.phone').classList.toggle('kiosk-mode', name==='kiosk' || name==='signup');
+  if(name==='portfolio') renderPortfolio();
+  if(name==='admin') renderAdmin();
+  window.scrollTo(0,0);
+}
+
+/* ---------------- Kiosk (mitzvah reporting station) ---------------- */
+const kiosk = { mitzvahId:null, count:1 };
+
+function openKiosk(){
+  kiosk.mitzvahId = null;
+  kiosk.count = 1;
+  document.getElementById('kiosk-select-view').style.display = 'block';
+  document.getElementById('kiosk-success-view').style.display = 'none';
+  document.getElementById('kiosk-bar').style.display = 'none';
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  document.getElementById('k-inst-name').textContent = inst.name;
+  renderMitzvahGrid();
+  switchScreen('kiosk');
+}
+function closeKiosk(){
+  switchScreen('detail');
+  renderDetail();
+}
+function renderMitzvahGrid(){
+  const grid = document.getElementById('mitzvah-grid');
+  grid.innerHTML = MITZVAH_TYPES.map(m=>`
+    <div class="mitzvah-card ${kiosk.mitzvahId===m.id?'selected':''}" data-id="${m.id}">
+      <span class="em">${m.icon}</span>
+      <span class="lb">${m.label}</span>
+    </div>
+  `).join('');
+  grid.querySelectorAll('.mitzvah-card').forEach(card=>{
+    card.onclick = ()=> selectMitzvah(card.dataset.id);
+  });
+}
+function selectMitzvah(id){
+  kiosk.mitzvahId = id;
+  kiosk.count = 1;
+  renderMitzvahGrid();
+  const m = MITZVAH_TYPES.find(m=>m.id===id);
+  document.getElementById('kiosk-selected-label').textContent = `${m.icon} ${m.label}`;
+  document.getElementById('kiosk-count').textContent = kiosk.count;
+  document.getElementById('kiosk-bar').style.display = 'block';
+}
+function kioskStep(delta){
+  kiosk.count = Math.min(5, Math.max(1, kiosk.count + delta));
+  document.getElementById('kiosk-count').textContent = kiosk.count;
+}
+function submitKioskReport(){
+  if(!kiosk.mitzvahId) return;
+  const inst = institutions.find(i=>i.id===state.selectedId);
+  const m = MITZVAH_TYPES.find(m=>m.id===kiosk.mitzvahId);
+  const before = inst.price;
+  for(let n=0;n<kiosk.count;n++){
+    const last = inst.trend[inst.trend.length-1];
+    const bumpPct = m.weight * (0.6 + Math.random()*0.6); // small realistic variance
+    const newPrice = +(last * (1 + bumpPct/100)).toFixed(2);
+    inst.trend.push(newPrice);
+  }
+  inst.prevPrice = before;
+  inst.price = inst.trend[inst.trend.length-1];
+  inst.change = (inst.price - inst.prevPrice) / inst.prevPrice * 100;
+  inst.activityVal += kiosk.count;
+  inst.participants += 1;
+
+  const totalBump = ((inst.price - before) / before * 100);
+  document.getElementById('k-success-text').textContent =
+    `הדיווח על "${m.label}"${kiosk.count>1?` (×${kiosk.count})`:''} ב${inst.name} התקבל, ותרם להיקף הפעילות הנמדד במוסד.`;
+  document.getElementById('k-idx-bump').textContent = `▲ המדד עלה ב-${totalBump.toFixed(2)}%`;
+
+  document.getElementById('kiosk-select-view').style.display = 'none';
+  document.getElementById('kiosk-bar').style.display = 'none';
+  document.getElementById('kiosk-success-view').style.display = 'block';
+}
+function kioskReportAnother(){
+  kiosk.mitzvahId = null;
+  kiosk.count = 1;
+  document.getElementById('kiosk-success-view').style.display = 'none';
+  document.getElementById('kiosk-select-view').style.display = 'block';
+  renderMitzvahGrid();
+}
+
+/* ---------------- Signup / open investment account ---------------- */
+const signup = { name:'', phone:'', card:{num:'', exp:'', cvv:'', name:''} };
+
+function openSignup(){
+  signup.name=''; signup.phone=''; signup.card={num:'',exp:'',cvv:'',name:''};
+  document.getElementById('su-name').value='';
+  document.getElementById('su-phone').value='';
+  document.getElementById('su-card-num').value='';
+  document.getElementById('su-card-exp').value='';
+  document.getElementById('su-card-cvv').value='';
+  document.getElementById('su-card-name').value='';
+  document.querySelectorAll('.otp-row input').forEach(i=>i.value='');
+  goToSignupStep(1);
+  switchScreen('signup');
+}
+function cancelSignup(){
+  state.pendingAfterSignup = null;
+  switchScreen('detail');
+  renderDetail();
+}
+function goToSignupStep(n){
+  for(let i=1;i<=4;i++){
+    document.getElementById(`signup-step-${i}`).style.display = (i===n) ? 'block' : 'none';
+  }
+  document.querySelectorAll('#signup-progress .progress-seg').forEach((seg,idx)=>{
+    seg.classList.toggle('done', idx < n);
+  });
+}
+function signupBack(n){ goToSignupStep(n); }
+
+function signupStep1Next(){
+  const name = document.getElementById('su-name').value.trim();
+  const phone = document.getElementById('su-phone').value.trim();
+  if(!name){ showToast('נא להזין שם מלא'); return; }
+  if(phone.replace(/\D/g,'').length < 9){ showToast('נא להזין מספר טלפון תקין'); return; }
+  signup.name = name;
+  signup.phone = phone;
+  document.getElementById('su-otp-sub').textContent = `שלחנו קוד אימות בן 4 ספרות למספר ${phone}`;
+  goToSignupStep(2);
+  setTimeout(()=>{ const f = document.querySelector('.otp-row input[data-i="0"]'); if(f) f.focus(); }, 150);
+}
+function signupStep2Next(){
+  goToSignupStep(3);
+}
+function signupStep3Next(){
+  const num = document.getElementById('su-card-num').value.trim();
+  const exp = document.getElementById('su-card-exp').value.trim();
+  const cvv = document.getElementById('su-card-cvv').value.trim();
+  const cname = document.getElementById('su-card-name').value.trim();
+  const digits = num.replace(/\D/g,'');
+  if(digits.length < 12){ showToast('נא להזין מספר כרטיס תקין'); return; }
+  if(!/^\d{2}\/\d{2}$/.test(exp)){ showToast('נא להזין תוקף בפורמט MM/YY'); return; }
+  if(cvv.length < 3){ showToast('נא להזין CVV תקין'); return; }
+  if(!cname){ showToast('נא להזין שם בעל הכרטיס'); return; }
+  signup.card = { num: digits, exp, cvv, name: cname };
+  document.getElementById('su-done-text').textContent =
+    state.pendingAfterSignup === 'buy'
+      ? 'התיק שלך מוכן. נחזור עכשיו להשלמת רכישת המניה שבחרת.'
+      : 'מעכשיו תוכל לרכוש מניות ולעקוב אחרי הזכויות שצברת בכל מוסד.';
+  document.getElementById('su-done-btn').textContent =
+    state.pendingAfterSignup === 'buy' ? 'המשך לרכישה' : 'סיום';
+  goToSignupStep(4);
+}
+function finishSignup(){
+  state.account = {
+    name: signup.name,
+    phone: signup.phone,
+    cardLast4: signup.card.num.slice(-4),
+    cardName: signup.card.name,
+  };
+  const pending = state.pendingAfterSignup;
+  state.pendingAfterSignup = null;
+  showToast(`ברוך הבא, ${state.account.name}! התיק שלך נפתח בהצלחה`);
+  switchScreen('detail');
+  renderDetail();
+  if(pending === 'buy'){
+    openBuySheet();
+  }
+}
+
+/* OTP box behavior: auto-advance, backspace, and enable the verify button at 4 digits */
+document.addEventListener('input', (e)=>{
+  if(e.target.matches('.otp-row input')){
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,1);
+    const i = parseInt(e.target.dataset.i,10);
+    if(e.target.value && i < 3){
+      const next = document.querySelector(`.otp-row input[data-i="${i+1}"]`);
+      if(next) next.focus();
+    }
+    const all = Array.from(document.querySelectorAll('.otp-row input')).map(el=>el.value);
+    document.getElementById('su-otp-btn').disabled = !(all.length===4 && all.every(v=>v.length===1));
+  }
+  if(e.target.id === 'su-card-num'){
+    const digits = e.target.value.replace(/\D/g,'').slice(0,16);
+    e.target.value = digits.replace(/(.{4})/g,'$1 ').trim();
+  }
+  if(e.target.id === 'su-card-exp'){
+    let v = e.target.value.replace(/\D/g,'').slice(0,4);
+    if(v.length > 2) v = v.slice(0,2) + '/' + v.slice(2);
+    e.target.value = v;
+  }
+  if(e.target.id === 'su-card-cvv'){
+    e.target.value = e.target.value.replace(/\D/g,'').slice(0,4);
+  }
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.target.matches('.otp-row input') && e.key==='Backspace' && !e.target.value){
+    const i = parseInt(e.target.dataset.i,10);
+    if(i>0){
+      const prev = document.querySelector(`.otp-row input[data-i="${i-1}"]`);
+      if(prev){ prev.focus(); }
+    }
+  }
+});
+
+/* ---------------- Admin ---------------- */
+let nextSeed = 1000;
+function populateCatSelect(){
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = Object.entries(CATS).map(([key,v])=>`<option value="${key}">${v.label}</option>`).join('');
+}
+function addInstitution(){
+  const name = document.getElementById('f-name').value.trim();
+  const cat = document.getElementById('f-cat').value;
+  const loc = document.getElementById('f-loc').value.trim();
+  const desc = document.getElementById('f-desc').value.trim();
+  const activityLabel = document.getElementById('f-activity-label').value.trim();
+  const activityVal = parseFloat(document.getElementById('f-activity-val').value) || 0;
+  const participants = parseFloat(document.getElementById('f-participants').value) || 0;
+  const basePrice = parseFloat(document.getElementById('f-base-price').value) || 100;
+  const hasStation = document.getElementById('f-station').checked;
+
+  if(!name || !loc){
+    showToast('נא למלא לפחות שם ומיקום למוסד');
+    return;
+  }
+
+  nextSeed += 7;
+  const id = 'inst-' + Date.now();
+  const inst = {
+    id, name, cat, loc,
+    desc: desc || 'מוסד קהילתי חדש שהצטרף לבורסה.',
+    activityLabel: activityLabel || 'פעילות נמדדת החודש',
+    activityVal, participants,
+    seed: nextSeed, base: basePrice, hasStation,
+  };
+  inst.trend = genTrend(inst.seed, 120, inst.base, 0.02, 0.0009);
+  inst.price = inst.trend[inst.trend.length-1];
+  inst.prevPrice = inst.trend[inst.trend.length-2];
+  inst.change = (inst.price - inst.prevPrice) / inst.prevPrice * 100;
+  institutions.push(inst);
+
+  ['f-name','f-loc','f-desc','f-activity-label','f-activity-val','f-participants','f-base-price'].forEach(id=>{
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-station').checked = false;
+
+  showToast(`"${name}" נוסף לבורסה בהצלחה`);
+  renderAdmin();
+  renderChips();
+  renderMarketList();
+}
+function toggleStation(id){
+  const inst = institutions.find(i=>i.id===id);
+  inst.hasStation = !inst.hasStation;
+  renderAdmin();
+}
+function deleteInstitution(id){
+  const inst = institutions.find(i=>i.id===id);
+  if(!confirm(`להסיר את "${inst.name}" מהבורסה?`)) return;
+  const idx = institutions.findIndex(i=>i.id===id);
+  institutions.splice(idx,1);
+  delete state.portfolio[id];
+  renderAdmin();
+  renderChips();
+  renderMarketList();
+}
+function renderAdmin(){
+  populateCatSelect();
+  const list = document.getElementById('admin-list');
+  list.innerHTML = institutions.map(i=>{
+    const cat = CATS[i.cat];
+    return `
+    <div class="admin-list-row">
+      <div>
+        <div class="admin-list-name">${i.name}</div>
+        <div class="admin-list-meta">${cat.label} · ${i.loc}</div>
+      </div>
+      <div class="admin-row-actions">
+        <label class="switch">
+          <input type="checkbox" ${i.hasStation?'checked':''} onchange="toggleStation('${i.id}')">
+          <span class="track"><span class="knob"></span></span>
+        </label>
+        <button class="del-btn" onclick="deleteInstitution('${i.id}')" title="הסרה">🗑</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+/* ---------------- Init ---------------- */
+document.getElementById('search-input').addEventListener('input', (e)=>{
+  state.search = e.target.value.trim();
+  renderMarketList();
+});
+
+renderIndexHero();
+renderChips();
+renderMarketList();
+</script>
+</body>
+</html>
